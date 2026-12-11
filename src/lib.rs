@@ -91,6 +91,21 @@ pub fn game_won(result: &[LetterResult]) -> bool {
     !result.is_empty() && result.iter().all(|value| *value == LetterResult::Correct)
 }
 
+pub fn get_emoji_status(guess_attempt: &GuessAttempt) -> String {
+    let mut emoji_row = String::new();
+    for guess in &guess_attempt.result {
+        if guess == &LetterResult::Correct {
+            emoji_row.push('🟩');
+        } else if guess == &LetterResult::Present {
+            emoji_row.push('🟨');
+        } else {
+            emoji_row.push('⬜');
+        }
+    }
+
+    emoji_row
+}
+
 fn consume(consumed: &mut [Option<char>], ch: char) {
     // HELPER FUNC: removes the value as consumed to avoid duplicate flagging as letter is present in another place
     // for example: secret word = APPLE, guess = ALLEY -> only first 'L' is flagged Present, the second is Absent.

@@ -1,23 +1,8 @@
 use std::io::{self, BufRead, Write};
 
-use wordlers::{GuessAttempt, LetterResult, Round};
+use wordlers::{GuessAttempt, Round};
 use wordlers::{MAX_GUESSES, WORD_LEN};
-use wordlers::{check_guess, game_won, is_valid_word};
-
-fn get_emoji_status(guess_attempt: &GuessAttempt) -> String {
-    let mut emoji_row = String::new();
-    for guess in &guess_attempt.result {
-        if guess == &LetterResult::Correct {
-            emoji_row.push('🟩');
-        } else if guess == &LetterResult::Present {
-            emoji_row.push('🟨');
-        } else {
-            emoji_row.push('⬜');
-        }
-    }
-
-    emoji_row
-}
+use wordlers::{check_guess, game_won, get_emoji_status, is_valid_word};
 
 fn input_word() -> io::Result<String> {
     let stdin = io::stdin();
