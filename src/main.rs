@@ -4,14 +4,12 @@ use wordlers::{GuessAttempt, Round};
 use wordlers::{MAX_GUESSES, WORD_LEN};
 use wordlers::{check_guess, game_won, get_emoji_status, is_valid_word};
 
-fn input_word() -> io::Result<String> {
-    let stdin = io::stdin();
-    let mut handle = stdin.lock();
+fn input_word(buffer: &mut impl BufRead) -> io::Result<String> {
     let mut input = String::new();
 
     loop {
         input.clear();
-        if handle.read_line(&mut input)? == 0 {
+        if buffer.read_line(&mut input)? == 0 {
             return Err(io::Error::new(
                 io::ErrorKind::UnexpectedEof,
                 "unexpected EOF on stdin",
@@ -34,13 +32,16 @@ fn main() -> io::Result<()> {
     println!("\n==== WORDLERS ====");
     println!("{WORD_LEN} Letters, {MAX_GUESSES} Guesses");
 
+    let stdin = io::stdin();
+    let mut buffer = stdin.lock();
+
     let mut round = Round::new();
 
     loop {
         print!("\n[{}] Guess a word: ", round.attempts.len() + 1);
         io::stdout().flush()?;
 
-        let input = input_word()?;
+        let input = input_word(&mut buffer)?;
         println!();
 
         let result = check_guess(round.secret_word, &input)?;
