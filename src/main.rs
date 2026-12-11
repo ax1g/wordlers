@@ -2,9 +2,9 @@ use rand::RngExt;
 
 use std::io::{self, BufRead, Write};
 
-use wordlers::is_valid_word;
 use wordlers::{LetterResult, WordError};
 use wordlers::{MAX_GUESSES, WORD_LEN, WORDS};
+use wordlers::{game_won, is_valid_word};
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 struct Round {
@@ -76,10 +76,6 @@ fn check_guess(secret: &str, guess: &str) -> Result<[LetterResult; WORD_LEN], Wo
     }
 
     Ok(result)
-}
-
-fn game_won(result: &[LetterResult]) -> bool {
-    !result.is_empty() && result.iter().all(|value| *value == LetterResult::Correct)
 }
 
 fn display_guess_status(guess_attempt: &GuessAttempt) {

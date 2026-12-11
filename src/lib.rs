@@ -58,3 +58,7 @@ pub fn is_valid_word(word: &str) -> Result<(), WordError> {
 
     Ok(())
 }
+
+pub fn game_won(result: &[LetterResult]) -> bool {
+    !result.is_empty() && result.iter().all(|value| *value == LetterResult::Correct)
+}
