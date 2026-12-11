@@ -2,9 +2,9 @@ use rand::RngExt;
 
 use std::io::{self, BufRead, Write};
 
-use wordlers::{LetterResult, WordError};
+use wordlers::LetterResult;
 use wordlers::{MAX_GUESSES, WORD_LEN, WORDS};
-use wordlers::{game_won, is_valid_word};
+use wordlers::{check_guess, game_won, is_valid_word};
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 struct Round {
@@ -25,57 +25,6 @@ impl Round {
 struct GuessAttempt {
     word: String,
     result: [LetterResult; WORD_LEN],
-}
-
-fn consume(consumed: &mut [Option<char>], ch: char) {
-    // HELPER FUNC: removes the value as consumed to avoid duplicate flagging as letter is present in another place
-    // for example: secret word = APPLE, guess = ALLEY -> only first 'L' is flagged Present, the second is Absent.
-    if let Some(pos) = consumed.iter().position(|x| *x == Some(ch)) {
-        consumed[pos] = None;
-    }
-}
-
-fn check_guess(secret: &str, guess: &str) -> Result<[LetterResult; WORD_LEN], WordError> {
-    let cleaned_guess = &guess.trim().to_ascii_lowercase();
-    is_valid_word(cleaned_guess)?;
-
-    let cleaned_secret = &secret.trim().to_ascii_lowercase();
-    is_valid_word(cleaned_secret)?;
-
-    let mut result = [LetterResult::Absent; WORD_LEN];
-    let mut consumed_secret: [Option<char>; WORD_LEN] = [None; WORD_LEN];
-
-    for (i, ch) in cleaned_secret.chars().enumerate() {
-        consumed_secret[i] = Some(ch);
-    }
-
-    // PASS 1: for correct letters
-    for (idx, (s_char, g_char)) in cleaned_secret
-        .chars()
-        .zip(cleaned_guess.chars())
-        .enumerate()
-    {
-        if s_char == g_char {
-            result[idx] = LetterResult::Correct;
-            consume(&mut consumed_secret, g_char);
-        }
-    }
-
-    // PASS 2: for remainings
-    for (idx, (_, g_char)) in cleaned_secret
-        .chars()
-        .zip(cleaned_guess.chars())
-        .enumerate()
-    {
-        if result[idx] == LetterResult::Correct {
-            continue;
-        } else if consumed_secret.contains(&Some(g_char)) {
-            result[idx] = LetterResult::Present;
-            consume(&mut consumed_secret, g_char);
-        }
-    }
-
-    Ok(result)
 }
 
 fn display_guess_status(guess_attempt: &GuessAttempt) {
@@ -168,6 +117,7 @@ fn main() -> io::Result<()> {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use wordlers::WordError;
 
     #[test]
     fn validates_five_ascii_letters() {

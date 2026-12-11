@@ -62,3 +62,54 @@ pub fn is_valid_word(word: &str) -> Result<(), WordError> {
 pub fn game_won(result: &[LetterResult]) -> bool {
     !result.is_empty() && result.iter().all(|value| *value == LetterResult::Correct)
 }
+
+fn consume(consumed: &mut [Option<char>], ch: char) {
+    // HELPER FUNC: removes the value as consumed to avoid duplicate flagging as letter is present in another place
+    // for example: secret word = APPLE, guess = ALLEY -> only first 'L' is flagged Present, the second is Absent.
+    if let Some(pos) = consumed.iter().position(|x| *x == Some(ch)) {
+        consumed[pos] = None;
+    }
+}
+
+pub fn check_guess(secret: &str, guess: &str) -> Result<[LetterResult; WORD_LEN], WordError> {
+    let cleaned_guess = &guess.trim().to_ascii_lowercase();
+    is_valid_word(cleaned_guess)?;
+
+    let cleaned_secret = &secret.trim().to_ascii_lowercase();
+    is_valid_word(cleaned_secret)?;
+
+    let mut result = [LetterResult::Absent; WORD_LEN];
+    let mut consumed_secret: [Option<char>; WORD_LEN] = [None; WORD_LEN];
+
+    for (i, ch) in cleaned_secret.chars().enumerate() {
+        consumed_secret[i] = Some(ch);
+    }
+
+    // PASS 1: for correct letters
+    for (idx, (s_char, g_char)) in cleaned_secret
+        .chars()
+        .zip(cleaned_guess.chars())
+        .enumerate()
+    {
+        if s_char == g_char {
+            result[idx] = LetterResult::Correct;
+            consume(&mut consumed_secret, g_char);
+        }
+    }
+
+    // PASS 2: for remainings
+    for (idx, (_, g_char)) in cleaned_secret
+        .chars()
+        .zip(cleaned_guess.chars())
+        .enumerate()
+    {
+        if result[idx] == LetterResult::Correct {
+            continue;
+        } else if consumed_secret.contains(&Some(g_char)) {
+            result[idx] = LetterResult::Present;
+            consume(&mut consumed_secret, g_char);
+        }
+    }
+
+    Ok(result)
+}
