@@ -1,9 +1,8 @@
 use rand::RngExt;
-use std::error::Error;
-use std::fmt;
+
 use std::io::{self, BufRead, Write};
 
-use wordlers::LetterResult;
+use wordlers::{LetterResult, WordError};
 use wordlers::{MAX_GUESSES, WORD_LEN, WORDS};
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -18,31 +17,6 @@ impl Round {
             secret_word: WORDS[rand::rng().random_range(0..WORDS.len())],
             attempts: Vec::with_capacity(MAX_GUESSES),
         }
-    }
-}
-
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-enum WordError {
-    InvalidLength,
-    NonAlphabetic,
-}
-
-impl fmt::Display for WordError {
-    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-        match self {
-            WordError::InvalidLength => write!(f, "word must be {WORD_LEN} letters long"),
-            WordError::NonAlphabetic => {
-                write!(f, "word must contain only ASCII alphabetic characters")
-            }
-        }
-    }
-}
-
-impl Error for WordError {}
-
-impl From<WordError> for io::Error {
-    fn from(err: WordError) -> Self {
-        io::Error::new(io::ErrorKind::InvalidInput, err)
     }
 }
 
@@ -189,15 +163,15 @@ fn main() -> io::Result<()> {
 
         if won {
             println!(
-                "Congratulations! You won in {} guesses!\n",
+                "\nCongratulations! You won in {} guesses!",
                 round.attempts.len()
             );
             break;
         }
 
         if round.attempts.len() >= MAX_GUESSES {
-            println!("Game Over! You are out of guesses.");
-            println!("The word was {}.\n", round.secret_word);
+            println!("\nGame Over! You are out of guesses.");
+            println!("The word was {}.", round.secret_word);
             break;
         }
     }

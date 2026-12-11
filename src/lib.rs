@@ -1,3 +1,7 @@
+use std::error::Error;
+use std::fmt;
+use std::io;
+
 pub const MAX_GUESSES: usize = 6;
 pub const WORD_LEN: usize = 5;
 pub const WORDS: &[&str] = &[
@@ -18,4 +22,29 @@ pub enum LetterResult {
     Correct,
     Present,
     Absent,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum WordError {
+    InvalidLength,
+    NonAlphabetic,
+}
+
+impl fmt::Display for WordError {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        match self {
+            WordError::InvalidLength => write!(f, "word must be {WORD_LEN} letters long"),
+            WordError::NonAlphabetic => {
+                write!(f, "word must contain only ASCII alphabetic characters")
+            }
+        }
+    }
+}
+
+impl Error for WordError {}
+
+impl From<WordError> for io::Error {
+    fn from(err: WordError) -> Self {
+        io::Error::new(io::ErrorKind::InvalidInput, err)
+    }
 }
