@@ -4,7 +4,7 @@ use wordlers::{GuessAttempt, LetterResult, Round};
 use wordlers::{MAX_GUESSES, WORD_LEN};
 use wordlers::{check_guess, game_won, is_valid_word};
 
-fn display_guess_status(guess_attempt: &GuessAttempt) {
+fn get_emoji_status(guess_attempt: &GuessAttempt) -> String {
     let mut emoji_row = String::new();
     for guess in &guess_attempt.result {
         if guess == &LetterResult::Correct {
@@ -16,11 +16,7 @@ fn display_guess_status(guess_attempt: &GuessAttempt) {
         }
     }
 
-    for ch in guess_attempt.word.chars() {
-        print!("{ch} ");
-    }
-    println!();
-    println!("{emoji_row}");
+    emoji_row
 }
 
 fn input_word() -> io::Result<String> {
@@ -71,7 +67,14 @@ fn main() -> io::Result<()> {
         });
 
         for item in &round.attempts {
-            display_guess_status(item);
+            let emoji = get_emoji_status(item);
+
+            for ch in item.word.chars() {
+                print!("{ch} ");
+            }
+
+            println!();
+            println!("{emoji}");
         }
 
         if won {
