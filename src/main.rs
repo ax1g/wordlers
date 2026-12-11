@@ -90,4 +90,12 @@ mod tests {
         let mut buffer = Cursor::new("apple");
         assert_eq!(input_word(&mut buffer).unwrap(), "apple");
     }
+
+    #[test]
+    fn test_eof_input() {
+        let mut buffer = Cursor::new("");
+        let err = input_word(&mut buffer).unwrap_err();
+
+        assert_eq!(err.kind(), io::ErrorKind::UnexpectedEof);
+    }
 }
