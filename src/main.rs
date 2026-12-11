@@ -3,7 +3,7 @@ use std::error::Error;
 use std::fmt;
 use std::io::{self, BufRead, Write};
 
-use wordle_rs::{MAX_GUESSES, WORD_LEN, WORDS};
+use wordlers::{MAX_GUESSES, WORD_LEN, WORDS};
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 struct Round {
