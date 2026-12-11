@@ -3,6 +3,7 @@ use std::error::Error;
 use std::fmt;
 use std::io::{self, BufRead, Write};
 
+use wordlers::LetterResult;
 use wordlers::{MAX_GUESSES, WORD_LEN, WORDS};
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -18,13 +19,6 @@ impl Round {
             attempts: Vec::with_capacity(MAX_GUESSES),
         }
     }
-}
-
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-enum LetterResult {
-    Correct,
-    Present,
-    Absent,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -170,7 +164,7 @@ fn input_word() -> io::Result<String> {
 
 fn main() -> io::Result<()> {
     println!("\n==== WORDLERS ====");
-    println!("{WORD_LEN} Letters, {MAX_GUESSES} Guesses\n");
+    println!("{WORD_LEN} Letters, {MAX_GUESSES} Guesses");
 
     let mut round = Round::new();
 

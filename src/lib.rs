@@ -12,3 +12,10 @@ pub const WORDS: &[&str] = &[
     "float", "gleam", "hinge", "inlay", "jolly", "kneel", "lucid", "motif", "nerve", "onset",
     "poise", "rumor", "scout", "trend", "usher", "vigor", "woven", "yarns", "zesty", "flint",
 ];
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum LetterResult {
+    Correct,
+    Present,
+    Absent,
+}
