@@ -3,20 +3,7 @@ use std::error::Error;
 use std::fmt;
 use std::io::{self, BufRead, Write};
 
-const MAX_GUESSES: usize = 6;
-const WORD_LEN: usize = 5;
-const WORDS: &[&str] = &[
-    "apple", "brave", "crane", "delta", "eagle", "flame", "grape", "heart", "ivory", "jazzy",
-    "knife", "lemon", "mango", "noble", "ocean", "pearl", "quiet", "river", "stone", "tiger",
-    "union", "vivid", "whale", "xenon", "yield", "zebra", "amber", "beach", "cloud", "dream",
-    "ember", "frost", "globe", "haven", "index", "juice", "karma", "light", "maple", "night",
-    "olive", "plant", "quest", "realm", "spark", "track", "unity", "vapor", "world", "xylan",
-    "yacht", "zonal", "alert", "bloom", "charm", "drift", "equal", "feast", "grain", "honor",
-    "ideal", "joint", "kayak", "logic", "mirth", "nurse", "orbit", "prism", "quilt", "ridge",
-    "solar", "toast", "upper", "valid", "wrist", "young", "brisk", "crisp", "dwell", "evoke",
-    "float", "gleam", "hinge", "inlay", "jolly", "kneel", "lucid", "motif", "nerve", "onset",
-    "poise", "rumor", "scout", "trend", "usher", "vigor", "woven", "yarns", "zesty", "flint",
-];
+use wordle_rs::{MAX_GUESSES, WORD_LEN, WORDS};
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 struct Round {
