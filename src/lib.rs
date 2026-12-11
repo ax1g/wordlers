@@ -24,6 +24,12 @@ pub enum LetterResult {
     Absent,
 }
 
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct GuessAttempt {
+    pub word: String,
+    pub result: [LetterResult; WORD_LEN],
+}
+
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum WordError {
     InvalidLength,

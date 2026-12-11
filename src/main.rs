@@ -2,7 +2,7 @@ use rand::RngExt;
 
 use std::io::{self, BufRead, Write};
 
-use wordlers::LetterResult;
+use wordlers::{GuessAttempt, LetterResult};
 use wordlers::{MAX_GUESSES, WORD_LEN, WORDS};
 use wordlers::{check_guess, game_won, is_valid_word};
 
@@ -19,12 +19,6 @@ impl Round {
             attempts: Vec::with_capacity(MAX_GUESSES),
         }
     }
-}
-
-#[derive(Debug, Clone, PartialEq, Eq)]
-struct GuessAttempt {
-    word: String,
-    result: [LetterResult; WORD_LEN],
 }
 
 fn display_guess_status(guess_attempt: &GuessAttempt) {
