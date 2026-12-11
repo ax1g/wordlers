@@ -1,3 +1,4 @@
+use rand::RngExt;
 use std::error::Error;
 use std::fmt;
 use std::io;
@@ -16,6 +17,27 @@ pub const WORDS: &[&str] = &[
     "float", "gleam", "hinge", "inlay", "jolly", "kneel", "lucid", "motif", "nerve", "onset",
     "poise", "rumor", "scout", "trend", "usher", "vigor", "woven", "yarns", "zesty", "flint",
 ];
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Round {
+    pub secret_word: &'static str,
+    pub attempts: Vec<GuessAttempt>,
+}
+
+impl Round {
+    pub fn new() -> Self {
+        Self {
+            secret_word: WORDS[rand::rng().random_range(0..WORDS.len())],
+            attempts: Vec::with_capacity(MAX_GUESSES),
+        }
+    }
+}
+
+impl Default for Round {
+    fn default() -> Self {
+        Self::new()
+    }
+}
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum LetterResult {

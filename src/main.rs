@@ -1,25 +1,8 @@
-use rand::RngExt;
-
 use std::io::{self, BufRead, Write};
 
-use wordlers::{GuessAttempt, LetterResult};
-use wordlers::{MAX_GUESSES, WORD_LEN, WORDS};
+use wordlers::{GuessAttempt, LetterResult, Round};
+use wordlers::{MAX_GUESSES, WORD_LEN};
 use wordlers::{check_guess, game_won, is_valid_word};
-
-#[derive(Debug, Clone, PartialEq, Eq)]
-struct Round {
-    secret_word: &'static str,
-    attempts: Vec<GuessAttempt>,
-}
-
-impl Round {
-    fn new() -> Self {
-        Self {
-            secret_word: WORDS[rand::rng().random_range(0..WORDS.len())],
-            attempts: Vec::with_capacity(MAX_GUESSES),
-        }
-    }
-}
 
 fn display_guess_status(guess_attempt: &GuessAttempt) {
     let mut emoji_row = String::new();
