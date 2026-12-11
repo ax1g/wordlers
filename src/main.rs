@@ -79,3 +79,15 @@ fn main() -> io::Result<()> {
     }
     Ok(())
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use std::io::Cursor;
+
+    #[test]
+    fn test_input_works() {
+        let mut buffer = Cursor::new("apple");
+        assert_eq!(input_word(&mut buffer).unwrap(), "apple");
+    }
+}
