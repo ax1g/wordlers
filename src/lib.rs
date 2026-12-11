@@ -48,3 +48,13 @@ impl From<WordError> for io::Error {
         io::Error::new(io::ErrorKind::InvalidInput, err)
     }
 }
+
+pub fn is_valid_word(word: &str) -> Result<(), WordError> {
+    if word.len() != WORD_LEN {
+        return Err(WordError::InvalidLength);
+    } else if word.chars().any(|ch| !ch.is_ascii_alphabetic()) {
+        return Err(WordError::NonAlphabetic);
+    }
+
+    Ok(())
+}

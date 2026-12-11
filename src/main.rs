@@ -2,6 +2,7 @@ use rand::RngExt;
 
 use std::io::{self, BufRead, Write};
 
+use wordlers::is_valid_word;
 use wordlers::{LetterResult, WordError};
 use wordlers::{MAX_GUESSES, WORD_LEN, WORDS};
 
@@ -79,16 +80,6 @@ fn check_guess(secret: &str, guess: &str) -> Result<[LetterResult; WORD_LEN], Wo
 
 fn game_won(result: &[LetterResult]) -> bool {
     !result.is_empty() && result.iter().all(|value| *value == LetterResult::Correct)
-}
-
-fn is_valid_word(word: &str) -> Result<(), WordError> {
-    if word.len() != WORD_LEN {
-        return Err(WordError::InvalidLength);
-    } else if word.chars().any(|ch| !ch.is_ascii_alphabetic()) {
-        return Err(WordError::NonAlphabetic);
-    }
-
-    Ok(())
 }
 
 fn display_guess_status(guess_attempt: &GuessAttempt) {
