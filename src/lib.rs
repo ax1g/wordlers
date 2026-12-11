@@ -141,3 +141,95 @@ pub fn check_guess(secret: &str, guess: &str) -> Result<[LetterResult; WORD_LEN]
 
     Ok(result)
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn validates_five_ascii_letters() {
+        assert_eq!(is_valid_word("apple"), Ok(()));
+        assert_eq!(is_valid_word("APPLE"), Ok(()));
+        assert_eq!(is_valid_word("rust"), Err(WordError::InvalidLength));
+        assert_eq!(is_valid_word("rustacean"), Err(WordError::InvalidLength));
+        assert_eq!(is_valid_word("12345"), Err(WordError::NonAlphabetic));
+    }
+
+    #[test]
+    fn test_game_won_on_empty_result() {
+        let result = [];
+        assert!(!game_won(&result))
+    }
+
+    #[test]
+    fn duplicate_letters_show_absent() {
+        assert_eq!(
+            check_guess("apple", "alley"),
+            Ok([
+                LetterResult::Correct,
+                LetterResult::Present,
+                LetterResult::Absent,
+                LetterResult::Present,
+                LetterResult::Absent
+            ])
+        );
+
+        assert_eq!(
+            check_guess("APPLE", "PPPPP"),
+            Ok([
+                LetterResult::Absent,
+                LetterResult::Correct,
+                LetterResult::Correct,
+                LetterResult::Absent,
+                LetterResult::Absent
+            ])
+        );
+    }
+
+    #[test]
+    fn validate_guess_algorithm() {
+        assert_eq!(
+            check_guess("APPLE", "PPPPP"),
+            Ok([
+                LetterResult::Absent,
+                LetterResult::Correct,
+                LetterResult::Correct,
+                LetterResult::Absent,
+                LetterResult::Absent
+            ])
+        );
+
+        assert_eq!(
+            check_guess("LEVEL", "LLLLL"),
+            Ok([
+                LetterResult::Correct,
+                LetterResult::Absent,
+                LetterResult::Absent,
+                LetterResult::Absent,
+                LetterResult::Correct
+            ])
+        );
+
+        assert_eq!(
+            check_guess("CRANE", "CRANE"),
+            Ok([
+                LetterResult::Correct,
+                LetterResult::Correct,
+                LetterResult::Correct,
+                LetterResult::Correct,
+                LetterResult::Correct
+            ])
+        );
+
+        assert_eq!(
+            check_guess("CRANE", "XXXXX"),
+            Ok([
+                LetterResult::Absent,
+                LetterResult::Absent,
+                LetterResult::Absent,
+                LetterResult::Absent,
+                LetterResult::Absent
+            ])
+        );
+    }
+}
