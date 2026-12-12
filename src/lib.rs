@@ -4,6 +4,7 @@ use serde::Serialize;
 use std::error::Error;
 use std::fmt;
 use std::io;
+use std::io::Write;
 use std::sync::OnceLock;
 
 pub const MAX_GUESSES: usize = 6;
@@ -83,6 +84,13 @@ pub struct HistoryEntry {
     pub secret_word: String,
     pub won: bool,
     pub guesses: u8,
+}
+
+pub fn append_history_entry(writer: &mut impl Write, entry: &HistoryEntry) -> io::Result<()> {
+    let json_str = serde_json::to_string(entry)?;
+    writeln!(writer, "{json_str}")?;
+
+    Ok(())
 }
 
 fn dictionary(content: &str) -> Vec<&str> {
@@ -228,6 +236,38 @@ mod tests {
         let parsed: HistoryEntry = serde_json::from_str(&json_str).unwrap();
 
         assert_eq!(entry, parsed);
+    }
+
+    #[test]
+    fn test_append_history() {
+        let entry1 = HistoryEntry {
+            date: "2026-12-12".to_string(),
+            secret_word: "water".to_string(),
+            won: true,
+            guesses: 3,
+        };
+
+        let entry2 = HistoryEntry {
+            date: "2026-12-15".to_string(),
+            secret_word: "zones".to_string(),
+            won: false,
+            guesses: 6,
+        };
+
+        let mut buf = Vec::new();
+
+        assert_eq!(append_history_entry(&mut buf, &entry1).unwrap(), ());
+        assert_eq!(append_history_entry(&mut buf, &entry2).unwrap(), ());
+
+        let content = String::from_utf8(buf).unwrap();
+        let lines: Vec<&str> = content.lines().collect();
+
+        let parsed_entry1: HistoryEntry = serde_json::from_str(lines.first().unwrap()).unwrap();
+        let parsed_entry2: HistoryEntry = serde_json::from_str(lines.last().unwrap()).unwrap();
+
+        assert!(content.lines().count() == 2);
+        assert_eq!(entry1, parsed_entry1);
+        assert_eq!(entry2, parsed_entry2);
     }
 
     #[test]
