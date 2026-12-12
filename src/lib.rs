@@ -116,6 +116,27 @@ pub fn load_history(reader: impl BufRead) -> io::Result<Vec<HistoryEntry>> {
     Ok(entries)
 }
 
+pub fn format_history(entries: &[HistoryEntry]) -> String {
+    let mut display_string = String::new();
+
+    for (index, entry) in entries.iter().enumerate() {
+        let date = &entry.date;
+        let secret_word = &entry.secret_word;
+        let count = entry.guess_words.len();
+        let status = if entry.won { "won" } else { "lost" };
+
+        if index > 0 {
+            display_string.push_str("\n\n\n");
+        }
+
+        let combined = format!("{date} {secret_word} {status} in {count}\n\n");
+        display_string.push_str(&combined);
+        display_string.push_str(&entry.emoji_grid);
+    }
+
+    display_string
+}
+
 fn dictionary(content: &str) -> Vec<&str> {
     let mut words = Vec::new();
     for word in content.lines() {
@@ -368,6 +389,25 @@ mod tests {
 
         let loaded = load_history(Cursor::new(text)).unwrap();
         assert_eq!(loaded, vec![entry1, entry2]);
+    }
+
+    #[test]
+    fn test_history_display_format() {
+        let entry = [HistoryEntry {
+            date: "2026-12-12".to_string(),
+            secret_word: "water".to_string(),
+            won: true,
+            guess_words: vec![
+                "apple".to_string(),
+                "crane".to_string(),
+                "water".to_string(),
+            ],
+            emoji_grid: "🟨⬜⬜⬜🟨\n⬜🟨🟨⬜🟨\n🟩🟩🟩🟩🟩".to_string(),
+        }];
+
+        let text = "2026-12-12 water won in 3\n\n🟨⬜⬜⬜🟨\n⬜🟨🟨⬜🟨\n🟩🟩🟩🟩🟩";
+
+        assert_eq!(format_history(&entry), text);
     }
 
     #[test]
