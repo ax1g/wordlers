@@ -202,6 +202,22 @@ mod tests {
     }
 
     #[test]
+    fn test_spaced_word_display_correctly() {
+        let guess_attempt = GuessAttempt {
+            word: String::from("water"),
+            result: [
+                LetterResult::Correct,
+                LetterResult::Present,
+                LetterResult::Absent,
+                LetterResult::Present,
+                LetterResult::Absent,
+            ],
+        };
+
+        assert_eq!(get_spaced_string(&guess_attempt.word), "w a t e r ");
+    }
+
+    #[test]
     fn duplicate_letters_show_absent() {
         assert_eq!(
             check_guess("apple", "alley"),
