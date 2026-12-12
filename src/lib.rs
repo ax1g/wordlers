@@ -2,10 +2,13 @@ use rand::RngExt;
 use std::error::Error;
 use std::fmt;
 use std::io;
+use std::sync::OnceLock;
 
 pub const MAX_GUESSES: usize = 6;
 pub const WORD_LEN: usize = 5;
 pub const WORDS_RAW: &str = include_str!("../data/words.txt");
+
+static WORDS: OnceLock<Vec<&str>> = OnceLock::new();
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Round {
@@ -15,9 +18,10 @@ pub struct Round {
 
 impl Round {
     pub fn new() -> Self {
+        let list = words();
+
         Self {
-            secret_word: dictionary(WORDS_RAW)
-                [rand::rng().random_range(0..dictionary(WORDS_RAW).len())],
+            secret_word: list[rand::rng().random_range(0..list.len())],
             attempts: Vec::with_capacity(MAX_GUESSES),
         }
     }
@@ -67,12 +71,16 @@ impl From<WordError> for io::Error {
     }
 }
 
-pub fn dictionary(content: &str) -> Vec<&str> {
+fn dictionary(content: &str) -> Vec<&str> {
     let mut words = Vec::new();
     for word in content.lines() {
         words.push(word);
     }
     words
+}
+
+fn words() -> &'static [&'static str] {
+    WORDS.get_or_init(|| dictionary(WORDS_RAW))
 }
 
 pub fn is_valid_word(word: &str) -> Result<(), WordError> {
@@ -86,7 +94,7 @@ pub fn is_valid_word(word: &str) -> Result<(), WordError> {
 }
 
 pub fn is_real_word(word: &str) -> bool {
-    dictionary(WORDS_RAW).contains(&word)
+    words().contains(&word)
 }
 
 pub fn game_won(result: &[LetterResult]) -> bool {
@@ -183,7 +191,7 @@ mod tests {
 
     #[test]
     fn test_dictionary_fetch_from_file() {
-        let words = dictionary(WORDS_RAW);
+        let words = words();
 
         assert_eq!(words.len(), 4502);
         assert_eq!(words.first(), Some(&"aaron"));
