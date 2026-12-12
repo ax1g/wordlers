@@ -139,6 +139,17 @@ pub fn get_emoji_status(result: &[LetterResult]) -> String {
     emoji_row
 }
 
+pub fn get_emoji_board(attempts: &[GuessAttempt]) -> String {
+    let mut board = String::new();
+    for (index, attempt) in attempts.iter().enumerate() {
+        if index > 0 {
+            board.push('\n');
+        }
+        board.push_str(&get_emoji_status(&attempt.result).to_string());
+    }
+    board
+}
+
 fn consume(consumed: &mut [Option<char>], ch: char) {
     // HELPER FUNC: removes the value as consumed to avoid duplicate flagging as letter is present in another place
     // for example: secret word = APPLE, guess = ALLEY -> only first 'L' is flagged Present, the second is Absent.

@@ -3,7 +3,8 @@ use std::io::{self, BufRead, Write};
 use wordlers::{GuessAttempt, Round, WordError};
 use wordlers::{MAX_GUESSES, WORD_LEN};
 use wordlers::{
-    check_guess, game_won, get_emoji_status, get_spaced_string, is_real_word, is_valid_word,
+    check_guess, game_won, get_emoji_board, get_emoji_status, get_spaced_string, is_real_word,
+    is_valid_word,
 };
 
 fn input_word(buffer: &mut impl BufRead) -> io::Result<String> {
@@ -33,13 +34,6 @@ fn input_word(buffer: &mut impl BufRead) -> io::Result<String> {
 
         print!("Guess Again: ");
         io::stdout().flush()?;
-    }
-}
-
-fn display_emoji_result(attempts: &[GuessAttempt]) {
-    for item in attempts {
-        let s = get_emoji_status(&item.result);
-        println!("{s}");
     }
 }
 
@@ -80,8 +74,7 @@ fn main() -> io::Result<()> {
                 round.attempts.len()
             );
 
-            display_emoji_result(&round.attempts);
-
+            println!("{}", get_emoji_board(&round.attempts));
             break;
         }
 
@@ -89,7 +82,7 @@ fn main() -> io::Result<()> {
             println!("\nGame Over! You are out of guesses.");
             println!("The word was {}.", round.secret_word);
 
-            display_emoji_result(&round.attempts);
+            println!("{}", get_emoji_board(&round.attempts));
             break;
         }
     }
