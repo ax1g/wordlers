@@ -50,6 +50,7 @@ pub struct GuessAttempt {
 pub enum WordError {
     InvalidLength,
     NonAlphabetic,
+    NotInDictionary,
 }
 
 impl fmt::Display for WordError {
@@ -58,6 +59,9 @@ impl fmt::Display for WordError {
             WordError::InvalidLength => write!(f, "word must be {WORD_LEN} letters long"),
             WordError::NonAlphabetic => {
                 write!(f, "word must contain only ASCII alphabetic characters")
+            }
+            WordError::NotInDictionary => {
+                write!(f, "word must be in dictionary")
             }
         }
     }
@@ -187,6 +191,14 @@ mod tests {
         assert_eq!(is_valid_word("rust"), Err(WordError::InvalidLength));
         assert_eq!(is_valid_word("rustacean"), Err(WordError::InvalidLength));
         assert_eq!(is_valid_word("12345"), Err(WordError::NonAlphabetic));
+    }
+
+    #[test]
+    fn test_not_in_dictionary_display_message() {
+        assert_eq!(
+            WordError::NotInDictionary.to_string(),
+            "word must be in dictionary"
+        );
     }
 
     #[test]
