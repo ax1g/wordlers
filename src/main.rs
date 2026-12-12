@@ -1,7 +1,8 @@
+use std::fs::OpenOptions;
 use std::io::{self, BufRead, Write};
 
-use wordlers::{GuessAttempt, Round, WordError};
-use wordlers::{MAX_GUESSES, WORD_LEN};
+use wordlers::{FILENAME, MAX_GUESSES, WORD_LEN};
+use wordlers::{GuessAttempt, HistoryEntry, Round, WordError, append_history_entry, today};
 use wordlers::{
     check_guess, game_won, get_emoji_board, get_emoji_status, get_spaced_string, is_real_word,
     is_valid_word,
@@ -37,6 +38,31 @@ fn input_word(buffer: &mut impl BufRead) -> io::Result<String> {
     }
 }
 
+fn save_game(round: &Round, won: bool) -> io::Result<()> {
+    let guess_words = round
+        .attempts
+        .iter()
+        .map(|attempt| attempt.word.clone())
+        .collect();
+
+    let entry = HistoryEntry {
+        date: today(),
+        secret_word: round.secret_word.to_string(),
+        won,
+        guess_words,
+        emoji_grid: get_emoji_board(&round.attempts),
+    };
+
+    let mut file = OpenOptions::new()
+        .create(true)
+        .append(true)
+        .open(FILENAME)?;
+
+    append_history_entry(&mut file, &entry)?;
+
+    Ok(())
+}
+
 fn main() -> io::Result<()> {
     println!("\n==== WORDLERS ====");
     println!("{WORD_LEN} Letters, {MAX_GUESSES} Guesses");
@@ -69,20 +95,37 @@ fn main() -> io::Result<()> {
         }
 
         if won {
+            println!();
             println!(
-                "\nCongratulations! You won in {} guesses!",
+                "Congratulations! You won in {} guesses!",
                 round.attempts.len()
             );
-
+            println!();
             println!("{}", get_emoji_board(&round.attempts));
+            println!();
+
+            if let Err(e) = save_game(&round, won) {
+                eprintln!("Warning: could not save history: {e}");
+            } else {
+                println!("Saved locally!");
+            }
+
             break;
         }
 
         if round.attempts.len() >= MAX_GUESSES {
-            println!("\nGame Over! You are out of guesses.");
+            println!();
+            println!("Game Over! You are out of guesses.");
             println!("The word was {}.", round.secret_word);
-
+            println!();
             println!("{}", get_emoji_board(&round.attempts));
+            println!();
+
+            if let Err(e) = save_game(&round, false) {
+                eprintln!("Warning: could not save history: {e}");
+            } else {
+                println!("Saved locally!");
+            }
             break;
         }
     }

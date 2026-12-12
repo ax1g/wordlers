@@ -7,6 +7,7 @@ use std::io;
 use std::io::{BufRead, Write};
 use std::sync::OnceLock;
 
+pub const FILENAME: &str = "history.jsonl";
 pub const MAX_GUESSES: usize = 6;
 pub const WORD_LEN: usize = 5;
 pub const WORDS_RAW: &str = include_str!("../data/words.txt");
@@ -83,7 +84,8 @@ pub struct HistoryEntry {
     pub date: String,
     pub secret_word: String,
     pub won: bool,
-    pub guesses: u8,
+    pub guess_words: Vec<String>,
+    pub emoji_grid: String,
 }
 
 pub fn today() -> String {
@@ -271,7 +273,12 @@ mod tests {
             date: "2026-12-12".to_string(),
             secret_word: "water".to_string(),
             won: true,
-            guesses: 3,
+            guess_words: vec![
+                "apple".to_string(),
+                "crane".to_string(),
+                "water".to_string(),
+            ],
+            emoji_grid: "🟨⬜⬜⬜🟨\n⬜🟨🟨⬜🟨\n🟩🟩🟩🟩🟩".to_string(),
         };
 
         let json_str = serde_json::to_string(&entry).unwrap();
@@ -286,14 +293,28 @@ mod tests {
             date: "2026-12-12".to_string(),
             secret_word: "water".to_string(),
             won: true,
-            guesses: 3,
+            guess_words: vec![
+                "apple".to_string(),
+                "crane".to_string(),
+                "water".to_string(),
+            ],
+            emoji_grid: "🟨⬜⬜⬜🟨\n⬜🟨🟨⬜🟨\n🟩🟩🟩🟩🟩".to_string(),
         };
 
         let entry2 = HistoryEntry {
             date: "2026-12-15".to_string(),
             secret_word: "zones".to_string(),
             won: false,
-            guesses: 6,
+            guess_words: vec![
+                "apple".to_string(),
+                "brave".to_string(),
+                "crane".to_string(),
+                "delta".to_string(),
+                "eagle".to_string(),
+                "flame".to_string(),
+            ],
+            emoji_grid: "⬜⬜⬜⬜🟨\n⬜⬜⬜⬜🟨\n⬜⬜⬜🟨🟨\n⬜🟨⬜⬜⬜\n🟨⬜⬜⬜⬜\n⬜⬜⬜⬜🟨"
+                .to_string(),
         };
 
         let mut buf = Vec::new();
@@ -318,18 +339,32 @@ mod tests {
             date: "2026-12-12".to_string(),
             secret_word: "water".to_string(),
             won: true,
-            guesses: 3,
+            guess_words: vec![
+                "apple".to_string(),
+                "crane".to_string(),
+                "water".to_string(),
+            ],
+            emoji_grid: "🟨⬜⬜⬜🟨\n⬜🟨🟨⬜🟨\n🟩🟩🟩🟩🟩".to_string(),
         };
 
         let entry2 = HistoryEntry {
             date: "2026-12-15".to_string(),
             secret_word: "zones".to_string(),
             won: false,
-            guesses: 6,
+            guess_words: vec![
+                "apple".to_string(),
+                "brave".to_string(),
+                "crane".to_string(),
+                "delta".to_string(),
+                "eagle".to_string(),
+                "flame".to_string(),
+            ],
+            emoji_grid: "⬜⬜⬜⬜🟨\n⬜⬜⬜⬜🟨\n⬜⬜⬜🟨🟨\n⬜🟨⬜⬜⬜\n🟨⬜⬜⬜⬜\n⬜⬜⬜⬜🟨"
+                .to_string(),
         };
 
-        let text = r#"{"date":"2026-12-12","secret_word":"water","won":true,"guesses":3}
-        {"date":"2026-12-15","secret_word":"zones","won":false,"guesses":6}"#;
+        let text = r#"{"date":"2026-12-12","secret_word":"water","won":true,"guess_words":["apple","crane","water"],"emoji_grid":"🟨⬜⬜⬜🟨\n⬜🟨🟨⬜🟨\n🟩🟩🟩🟩🟩"}
+        {"date":"2026-12-15","secret_word":"zones","won":false,"guess_words":["apple","brave","crane","delta","eagle","flame"],"emoji_grid":"⬜⬜⬜⬜🟨\n⬜⬜⬜⬜🟨\n⬜⬜⬜🟨🟨\n⬜🟨⬜⬜⬜\n🟨⬜⬜⬜⬜\n⬜⬜⬜⬜🟨"}"#;
 
         let loaded = load_history(Cursor::new(text)).unwrap();
         assert_eq!(loaded, vec![entry1, entry2]);
