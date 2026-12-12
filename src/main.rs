@@ -28,6 +28,15 @@ fn input_word(buffer: &mut impl BufRead) -> io::Result<String> {
     }
 }
 
+fn get_spaced_string(s: &str) -> String {
+    let mut spaced_word = String::from("");
+    for ch in s.chars() {
+        spaced_word.push(ch);
+        spaced_word.push(' ');
+    }
+    spaced_word
+}
+
 fn main() -> io::Result<()> {
     println!("\n==== WORDLERS ====");
     println!("{WORD_LEN} Letters, {MAX_GUESSES} Guesses");
@@ -54,12 +63,8 @@ fn main() -> io::Result<()> {
 
         for item in &round.attempts {
             let emoji = get_emoji_status(item);
-
-            for ch in item.word.chars() {
-                print!("{ch} ");
-            }
-
-            println!();
+            let word = get_spaced_string(&item.word);
+            println!("{word}");
             println!("{emoji}");
         }
 
