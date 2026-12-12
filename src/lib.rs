@@ -4,7 +4,7 @@ use serde::Serialize;
 use std::error::Error;
 use std::fmt;
 use std::io;
-use std::io::Write;
+use std::io::{BufRead, Write};
 use std::sync::OnceLock;
 
 pub const MAX_GUESSES: usize = 6;
@@ -91,6 +91,23 @@ pub fn append_history_entry(writer: &mut impl Write, entry: &HistoryEntry) -> io
     writeln!(writer, "{json_str}")?;
 
     Ok(())
+}
+
+pub fn load_history(reader: impl BufRead) -> io::Result<Vec<HistoryEntry>> {
+    let mut entries = Vec::new();
+
+    for line in reader.lines() {
+        let line = line?;
+
+        if line.trim().is_empty() {
+            continue;
+        }
+
+        let entry: HistoryEntry = serde_json::from_str(&line)?;
+        entries.push(entry)
+    }
+
+    Ok(entries)
 }
 
 fn dictionary(content: &str) -> Vec<&str> {
@@ -213,6 +230,7 @@ pub fn check_guess(secret: &str, guess: &str) -> Result<[LetterResult; WORD_LEN]
 mod tests {
 
     use super::*;
+    use std::io::Cursor;
 
     #[test]
     fn validates_five_ascii_letters() {
@@ -268,6 +286,29 @@ mod tests {
         assert!(content.lines().count() == 2);
         assert_eq!(entry1, parsed_entry1);
         assert_eq!(entry2, parsed_entry2);
+    }
+
+    #[test]
+    fn test_load_history() {
+        let entry1 = HistoryEntry {
+            date: "2026-12-12".to_string(),
+            secret_word: "water".to_string(),
+            won: true,
+            guesses: 3,
+        };
+
+        let entry2 = HistoryEntry {
+            date: "2026-12-15".to_string(),
+            secret_word: "zones".to_string(),
+            won: false,
+            guesses: 6,
+        };
+
+        let text = r#"{"date":"2026-12-12","secret_word":"water","won":true,"guesses":3}
+        {"date":"2026-12-15","secret_word":"zones","won":false,"guesses":6}"#;
+
+        let loaded = load_history(Cursor::new(text)).unwrap();
+        assert_eq!(loaded, vec![entry1, entry2]);
     }
 
     #[test]
