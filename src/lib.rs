@@ -87,6 +87,10 @@ pub fn is_valid_word(word: &str) -> Result<(), WordError> {
     Ok(())
 }
 
+pub fn is_real_word(word: &str) -> bool {
+    WORDS.contains(&word)
+}
+
 pub fn game_won(result: &[LetterResult]) -> bool {
     !result.is_empty() && result.iter().all(|value| *value == LetterResult::Correct)
 }
@@ -177,6 +181,15 @@ mod tests {
         assert_eq!(is_valid_word("rust"), Err(WordError::InvalidLength));
         assert_eq!(is_valid_word("rustacean"), Err(WordError::InvalidLength));
         assert_eq!(is_valid_word("12345"), Err(WordError::NonAlphabetic));
+    }
+
+    #[test]
+    fn test_real_word() {
+        let word1 = "brave";
+        let word2 = "zzzzz";
+
+        assert!(is_real_word(word1));
+        assert!(!is_real_word(word2));
     }
 
     #[test]
