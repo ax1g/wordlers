@@ -100,9 +100,9 @@ pub fn get_spaced_string(s: &str) -> String {
     spaced_word
 }
 
-pub fn get_emoji_status(guess_attempt: &GuessAttempt) -> String {
+pub fn get_emoji_status(result: &[LetterResult]) -> String {
     let mut emoji_row = String::new();
-    for guess in &guess_attempt.result {
+    for guess in result {
         if guess == &LetterResult::Correct {
             emoji_row.push('🟩');
         } else if guess == &LetterResult::Present {
@@ -187,18 +187,15 @@ mod tests {
 
     #[test]
     fn test_emoji_row_display_correctly() {
-        let guess_attempt = GuessAttempt {
-            word: String::from("apple"),
-            result: [
-                LetterResult::Correct,
-                LetterResult::Present,
-                LetterResult::Absent,
-                LetterResult::Present,
-                LetterResult::Absent,
-            ],
-        };
+        let result = [
+            LetterResult::Correct,
+            LetterResult::Present,
+            LetterResult::Absent,
+            LetterResult::Present,
+            LetterResult::Absent,
+        ];
 
-        assert_eq!(get_emoji_status(&guess_attempt), "🟩🟨⬜🟨⬜");
+        assert_eq!(get_emoji_status(&result), "🟩🟨⬜🟨⬜");
     }
 
     #[test]

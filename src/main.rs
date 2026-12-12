@@ -53,8 +53,8 @@ fn main() -> io::Result<()> {
         });
 
         for item in &round.attempts {
-            let emoji = get_emoji_status(item);
             let word = get_spaced_string(&item.word);
+            let emoji = get_emoji_status(&item.result);
             println!("{word}");
             println!("{emoji}");
         }
