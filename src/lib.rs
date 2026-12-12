@@ -1,4 +1,6 @@
 use rand::RngExt;
+use serde::Deserialize;
+use serde::Serialize;
 use std::error::Error;
 use std::fmt;
 use std::io;
@@ -73,6 +75,14 @@ impl From<WordError> for io::Error {
     fn from(err: WordError) -> Self {
         io::Error::new(io::ErrorKind::InvalidInput, err)
     }
+}
+
+#[derive(Debug, Deserialize, Serialize, PartialEq, Eq, Clone)]
+pub struct HistoryEntry {
+    pub date: String,
+    pub secret_word: String,
+    pub won: bool,
+    pub guesses: u8,
 }
 
 fn dictionary(content: &str) -> Vec<&str> {
@@ -182,6 +192,7 @@ pub fn check_guess(secret: &str, guess: &str) -> Result<[LetterResult; WORD_LEN]
 
 #[cfg(test)]
 mod tests {
+
     use super::*;
 
     #[test]
@@ -191,6 +202,21 @@ mod tests {
         assert_eq!(is_valid_word("rust"), Err(WordError::InvalidLength));
         assert_eq!(is_valid_word("rustacean"), Err(WordError::InvalidLength));
         assert_eq!(is_valid_word("12345"), Err(WordError::NonAlphabetic));
+    }
+
+    #[test]
+    fn test_history_entry() {
+        let entry = HistoryEntry {
+            date: "2026-12-12".to_string(),
+            secret_word: "water".to_string(),
+            won: true,
+            guesses: 3,
+        };
+
+        let json_str = serde_json::to_string(&entry).unwrap();
+        let parsed: HistoryEntry = serde_json::from_str(&json_str).unwrap();
+
+        assert_eq!(entry, parsed);
     }
 
     #[test]
