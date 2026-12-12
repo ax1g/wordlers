@@ -1,11 +1,11 @@
 use std::fs::OpenOptions;
-use std::io::{self, BufRead, Write};
+use std::io::{self, BufRead, Write, stdout};
 
-use wordlers::{FILENAME, MAX_GUESSES, WORD_LEN};
+use wordlers::{FILENAME, MAX_GUESSES};
 use wordlers::{GuessAttempt, HistoryEntry, Round, WordError, append_history_entry, today};
 use wordlers::{
-    check_guess, game_won, get_emoji_board, get_emoji_status, get_spaced_string, is_real_word,
-    is_valid_word, read_line,
+    check_guess, clear_screen, game_won, get_emoji_board, get_emoji_status, get_spaced_string,
+    is_real_word, is_valid_word, pause, read_line,
 };
 
 fn input_word(buffer: &mut impl BufRead) -> io::Result<String> {
@@ -57,7 +57,8 @@ fn play_round(buffer: &mut impl BufRead) -> io::Result<()> {
     let mut round = Round::new();
 
     loop {
-        print!("\n[{}] Guess a word: ", round.attempts.len() + 1);
+        println!();
+        print!("[{}] Guess a word: ", round.attempts.len() + 1);
         io::stdout().flush()?;
 
         let input = input_word(buffer)?;
@@ -94,6 +95,7 @@ fn play_round(buffer: &mut impl BufRead) -> io::Result<()> {
                 println!("Saved locally!");
             }
 
+            pause(buffer)?;
             break;
         }
 
@@ -110,6 +112,8 @@ fn play_round(buffer: &mut impl BufRead) -> io::Result<()> {
             } else {
                 println!("Saved locally!");
             }
+
+            pause(buffer)?;
             break;
         }
     }
@@ -117,13 +121,78 @@ fn play_round(buffer: &mut impl BufRead) -> io::Result<()> {
     Ok(())
 }
 
+fn menu() -> io::Result<()> {
+    clear_screen()?;
+    println!("--- Wordlers ---");
+    println!();
+    println!("Press 1 to START a game");
+    println!("Press 2 to view your GAME HISTORY");
+    println!("Press 0 to EXIT");
+    println!();
+    Ok(())
+}
+
+fn get_menu_choice(buffer: &mut impl BufRead) -> io::Result<u8> {
+    print!("Enter a number: ");
+    stdout().flush()?;
+
+    loop {
+        let input = read_line(buffer)?;
+
+        match input.parse::<u8>() {
+            Ok(val @ 0..=2) => return Ok(val),
+            _ => {
+                println!("Error: invalid choice");
+                println!();
+                println!("Enter Again: ");
+            }
+        }
+    }
+}
+
+fn play(buffer: &mut impl BufRead) -> io::Result<()> {
+    loop {
+        menu()?;
+
+        let choice = get_menu_choice(buffer)?;
+
+        match choice {
+            0 => {
+                clear_screen()?;
+                println!("--- Wordlers ---");
+                println!();
+                println!("See you later. Alligator!");
+                break;
+            }
+
+            1 => {
+                clear_screen()?;
+                println!("--- Wordlers ---");
+                play_round(buffer)?
+            }
+
+            2 => {
+                clear_screen()?;
+                println!("--- Wordlers ---");
+                println!();
+                println!("Your game history will be here");
+                pause(buffer)?;
+            }
+
+            _ => {
+                println!("Oops! something went wrong!!");
+            }
+        }
+    }
+
+    Ok(())
+}
+
 fn main() -> io::Result<()> {
-    println!("\n==== WORDLERS ====");
-    println!("{WORD_LEN} Letters, {MAX_GUESSES} Guesses");
+    let stdin = io::stdin();
+    let mut buffer = stdin.lock();
 
-    let mut buffer = io::stdin().lock();
-    play_round(&mut buffer)?;
-
+    play(&mut buffer)?;
     Ok(())
 }
 

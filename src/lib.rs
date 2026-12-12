@@ -164,6 +164,25 @@ pub fn read_line(buffer: &mut impl BufRead) -> io::Result<String> {
     Ok(word)
 }
 
+pub fn clear_screen() -> io::Result<()> {
+    let mut stdout = io::stdout();
+    // \x1b[2J  : clear visible screen
+    // \x1b[3J  : clear scrollback buffer (optional)
+    // \x1b[H   : move cursor to top-left (row 1, col 1)
+    write!(stdout, "\x1b[2J\x1b[3J\x1b[H")?;
+    stdout.flush()
+}
+
+pub fn pause(buffer: &mut impl BufRead) -> io::Result<()> {
+    let mut stdout = io::stdout();
+    print!("Press Enter to continue...");
+    stdout.flush()?;
+
+    let mut input = String::new();
+    buffer.read_line(&mut input)?;
+    Ok(())
+}
+
 pub fn is_valid_word(word: &str) -> Result<(), WordError> {
     if word.len() != WORD_LEN {
         return Err(WordError::InvalidLength);
