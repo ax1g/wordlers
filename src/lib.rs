@@ -86,6 +86,10 @@ pub struct HistoryEntry {
     pub guesses: u8,
 }
 
+pub fn today() -> String {
+    chrono::Local::now().format("%Y-%m-%d").to_string()
+}
+
 pub fn append_history_entry(writer: &mut impl Write, entry: &HistoryEntry) -> io::Result<()> {
     let json_str = serde_json::to_string(entry)?;
     writeln!(writer, "{json_str}")?;
@@ -231,6 +235,26 @@ mod tests {
 
     use super::*;
     use std::io::Cursor;
+
+    #[test]
+    fn today_returns_yyyy_mm_dd() {
+        use chrono::NaiveDate;
+
+        let is_yyyy_mm_dd = |s: &str| -> bool {
+            let b = s.as_bytes();
+            b.len() == 10
+                && b[4] == b'-'
+                && b[7] == b'-'
+                && b[0..4].iter().all(u8::is_ascii_digit)
+                && b[5..7].iter().all(u8::is_ascii_digit)
+                && b[8..10].iter().all(u8::is_ascii_digit)
+                && NaiveDate::parse_from_str(s, "%Y-%m-%d").is_ok()
+        };
+
+        assert!(!is_yyyy_mm_dd("26-12-12"));
+        assert!(!is_yyyy_mm_dd("2026-02-30"));
+        assert!(is_yyyy_mm_dd(&today().to_string()));
+    }
 
     #[test]
     fn validates_five_ascii_letters() {
