@@ -36,6 +36,13 @@ fn input_word(buffer: &mut impl BufRead) -> io::Result<String> {
     }
 }
 
+fn display_emoji_result(attempts: &[GuessAttempt]) {
+    for item in attempts {
+        let s = get_emoji_status(&item.result);
+        println!("{s}");
+    }
+}
+
 fn main() -> io::Result<()> {
     println!("\n==== WORDLERS ====");
     println!("{WORD_LEN} Letters, {MAX_GUESSES} Guesses");
@@ -72,12 +79,17 @@ fn main() -> io::Result<()> {
                 "\nCongratulations! You won in {} guesses!",
                 round.attempts.len()
             );
+
+            display_emoji_result(&round.attempts);
+
             break;
         }
 
         if round.attempts.len() >= MAX_GUESSES {
             println!("\nGame Over! You are out of guesses.");
             println!("The word was {}.", round.secret_word);
+
+            display_emoji_result(&round.attempts);
             break;
         }
     }
