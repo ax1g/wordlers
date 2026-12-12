@@ -17,6 +17,7 @@ pub const WORDS: &[&str] = &[
     "float", "gleam", "hinge", "inlay", "jolly", "kneel", "lucid", "motif", "nerve", "onset",
     "poise", "rumor", "scout", "trend", "usher", "vigor", "woven", "yarns", "zesty", "flint",
 ];
+pub const WORDS_RAW: &str = include_str!("../data/words.txt");
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Round {
@@ -75,6 +76,14 @@ impl From<WordError> for io::Error {
     fn from(err: WordError) -> Self {
         io::Error::new(io::ErrorKind::InvalidInput, err)
     }
+}
+
+pub fn dictionary(content: &str) -> Vec<&str> {
+    let mut words = Vec::new();
+    for word in content.lines() {
+        words.push(word);
+    }
+    words
 }
 
 pub fn is_valid_word(word: &str) -> Result<(), WordError> {
@@ -181,6 +190,14 @@ mod tests {
         assert_eq!(is_valid_word("rust"), Err(WordError::InvalidLength));
         assert_eq!(is_valid_word("rustacean"), Err(WordError::InvalidLength));
         assert_eq!(is_valid_word("12345"), Err(WordError::NonAlphabetic));
+    }
+
+    #[test]
+    fn test_dictionary_fetch_from_file() {
+        let words = dictionary(WORDS_RAW);
+
+        assert_eq!(words.len(), 4502);
+        assert_eq!(words.first(), Some(&"aaron"));
     }
 
     #[test]
