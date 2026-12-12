@@ -145,7 +145,7 @@ pub fn get_emoji_board(attempts: &[GuessAttempt]) -> String {
         if index > 0 {
             board.push('\n');
         }
-        board.push_str(&get_emoji_status(&attempt.result).to_string());
+        board.push_str(&get_emoji_status(&attempt.result));
     }
     board
 }
@@ -272,6 +272,34 @@ mod tests {
         ];
 
         assert_eq!(get_emoji_status(&result), "🟩🟨⬜🟨⬜");
+    }
+
+    #[test]
+    fn test_emoji_board() {
+        let attempts = [
+            GuessAttempt {
+                word: String::from("water"),
+                result: [
+                    LetterResult::Correct,
+                    LetterResult::Present,
+                    LetterResult::Absent,
+                    LetterResult::Present,
+                    LetterResult::Absent,
+                ],
+            },
+            GuessAttempt {
+                word: String::from("zones"),
+                result: [
+                    LetterResult::Correct,
+                    LetterResult::Correct,
+                    LetterResult::Absent,
+                    LetterResult::Correct,
+                    LetterResult::Present,
+                ],
+            },
+        ];
+
+        assert_eq!(get_emoji_board(&attempts), "🟩🟨⬜🟨⬜\n🟩🟩⬜🟩🟨");
     }
 
     #[test]
