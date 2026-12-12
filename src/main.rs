@@ -1,8 +1,10 @@
 use std::io::{self, BufRead, Write};
 
-use wordlers::{GuessAttempt, Round};
+use wordlers::{GuessAttempt, Round, WordError};
 use wordlers::{MAX_GUESSES, WORD_LEN};
-use wordlers::{check_guess, game_won, get_emoji_status, get_spaced_string, is_valid_word};
+use wordlers::{
+    check_guess, game_won, get_emoji_status, get_spaced_string, is_real_word, is_valid_word,
+};
 
 fn input_word(buffer: &mut impl BufRead) -> io::Result<String> {
     let mut input = String::new();
@@ -19,7 +21,13 @@ fn input_word(buffer: &mut impl BufRead) -> io::Result<String> {
         let word = input.trim().to_ascii_lowercase();
 
         match is_valid_word(&word) {
-            Ok(()) => return Ok(word),
+            Ok(()) => {
+                if !is_real_word(&word) {
+                    println!("Error: {}\n", WordError::NotInDictionary);
+                } else {
+                    return Ok(word);
+                }
+            }
             Err(err) => println!("Error: {err}\n"),
         }
 
@@ -101,5 +109,12 @@ mod tests {
         let mut buf = Cursor::new("d\napple\n");
 
         assert_eq!(input_word(&mut buf).unwrap(), "apple");
+    }
+
+    #[test]
+    fn test_invalid_non_dictionary_word() {
+        let mut buf = Cursor::new("zzzzz\nwater\n");
+
+        assert_eq!(input_word(&mut buf).unwrap(), "water");
     }
 }
