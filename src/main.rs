@@ -2,7 +2,7 @@ use std::io::{self, BufRead, Write};
 
 use wordlers::{GuessAttempt, Round};
 use wordlers::{MAX_GUESSES, WORD_LEN};
-use wordlers::{check_guess, game_won, get_emoji_status, is_valid_word};
+use wordlers::{check_guess, game_won, get_emoji_status, get_spaced_string, is_valid_word};
 
 fn input_word(buffer: &mut impl BufRead) -> io::Result<String> {
     let mut input = String::new();
@@ -26,15 +26,6 @@ fn input_word(buffer: &mut impl BufRead) -> io::Result<String> {
         print!("Guess Again: ");
         io::stdout().flush()?;
     }
-}
-
-fn get_spaced_string(s: &str) -> String {
-    let mut spaced_word = String::from("");
-    for ch in s.chars() {
-        spaced_word.push(ch);
-        spaced_word.push(' ');
-    }
-    spaced_word
 }
 
 fn main() -> io::Result<()> {

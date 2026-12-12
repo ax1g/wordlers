@@ -91,6 +91,15 @@ pub fn game_won(result: &[LetterResult]) -> bool {
     !result.is_empty() && result.iter().all(|value| *value == LetterResult::Correct)
 }
 
+pub fn get_spaced_string(s: &str) -> String {
+    let mut spaced_word = String::from("");
+    for ch in s.chars() {
+        spaced_word.push(ch);
+        spaced_word.push(' ');
+    }
+    spaced_word
+}
+
 pub fn get_emoji_status(guess_attempt: &GuessAttempt) -> String {
     let mut emoji_row = String::new();
     for guess in &guess_attempt.result {
