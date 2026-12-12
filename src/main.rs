@@ -82,6 +82,7 @@ fn main() -> io::Result<()> {
 
 #[cfg(test)]
 mod tests {
+
     use super::*;
     use std::io::Cursor;
 
@@ -97,5 +98,12 @@ mod tests {
         let err = input_word(&mut buffer).unwrap_err();
 
         assert_eq!(err.kind(), io::ErrorKind::UnexpectedEof);
+    }
+
+    #[test]
+    fn test_input_retries_until_valid() {
+        let mut buf = Cursor::new("d\napple\n");
+
+        assert_eq!(input_word(&mut buf).unwrap(), "apple");
     }
 }
