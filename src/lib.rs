@@ -5,18 +5,6 @@ use std::io;
 
 pub const MAX_GUESSES: usize = 6;
 pub const WORD_LEN: usize = 5;
-pub const WORDS: &[&str] = &[
-    "apple", "brave", "crane", "delta", "eagle", "flame", "grape", "heart", "ivory", "jazzy",
-    "knife", "lemon", "mango", "noble", "ocean", "pearl", "quiet", "river", "stone", "tiger",
-    "union", "vivid", "whale", "xenon", "yield", "zebra", "amber", "beach", "cloud", "dream",
-    "ember", "frost", "globe", "haven", "index", "juice", "karma", "light", "maple", "night",
-    "olive", "plant", "quest", "realm", "spark", "track", "unity", "vapor", "world", "xylan",
-    "yacht", "zonal", "alert", "bloom", "charm", "drift", "equal", "feast", "grain", "honor",
-    "ideal", "joint", "kayak", "logic", "mirth", "nurse", "orbit", "prism", "quilt", "ridge",
-    "solar", "toast", "upper", "valid", "wrist", "young", "brisk", "crisp", "dwell", "evoke",
-    "float", "gleam", "hinge", "inlay", "jolly", "kneel", "lucid", "motif", "nerve", "onset",
-    "poise", "rumor", "scout", "trend", "usher", "vigor", "woven", "yarns", "zesty", "flint",
-];
 pub const WORDS_RAW: &str = include_str!("../data/words.txt");
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -28,7 +16,8 @@ pub struct Round {
 impl Round {
     pub fn new() -> Self {
         Self {
-            secret_word: WORDS[rand::rng().random_range(0..WORDS.len())],
+            secret_word: dictionary(WORDS_RAW)
+                [rand::rng().random_range(0..dictionary(WORDS_RAW).len())],
             attempts: Vec::with_capacity(MAX_GUESSES),
         }
     }
@@ -97,7 +86,7 @@ pub fn is_valid_word(word: &str) -> Result<(), WordError> {
 }
 
 pub fn is_real_word(word: &str) -> bool {
-    WORDS.contains(&word)
+    dictionary(WORDS_RAW).contains(&word)
 }
 
 pub fn game_won(result: &[LetterResult]) -> bool {
