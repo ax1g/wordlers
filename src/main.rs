@@ -63,20 +63,14 @@ fn save_game(round: &Round, won: bool) -> io::Result<()> {
     Ok(())
 }
 
-fn main() -> io::Result<()> {
-    println!("\n==== WORDLERS ====");
-    println!("{WORD_LEN} Letters, {MAX_GUESSES} Guesses");
-
-    let stdin = io::stdin();
-    let mut buffer = stdin.lock();
-
+fn play_round(buffer: &mut impl BufRead) -> io::Result<()> {
     let mut round = Round::new();
 
     loop {
         print!("\n[{}] Guess a word: ", round.attempts.len() + 1);
         io::stdout().flush()?;
 
-        let input = input_word(&mut buffer)?;
+        let input = input_word(buffer)?;
         println!();
 
         let result = check_guess(round.secret_word, &input)?;
@@ -129,6 +123,17 @@ fn main() -> io::Result<()> {
             break;
         }
     }
+
+    Ok(())
+}
+
+fn main() -> io::Result<()> {
+    println!("\n==== WORDLERS ====");
+    println!("{WORD_LEN} Letters, {MAX_GUESSES} Guesses");
+
+    let mut buffer = io::stdin().lock();
+    play_round(&mut buffer)?;
+
     Ok(())
 }
 
