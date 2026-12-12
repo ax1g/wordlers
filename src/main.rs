@@ -5,22 +5,12 @@ use wordlers::{FILENAME, MAX_GUESSES, WORD_LEN};
 use wordlers::{GuessAttempt, HistoryEntry, Round, WordError, append_history_entry, today};
 use wordlers::{
     check_guess, game_won, get_emoji_board, get_emoji_status, get_spaced_string, is_real_word,
-    is_valid_word,
+    is_valid_word, read_line,
 };
 
 fn input_word(buffer: &mut impl BufRead) -> io::Result<String> {
-    let mut input = String::new();
-
     loop {
-        input.clear();
-        if buffer.read_line(&mut input)? == 0 {
-            return Err(io::Error::new(
-                io::ErrorKind::UnexpectedEof,
-                "unexpected EOF on stdin",
-            ));
-        }
-
-        let word = input.trim().to_ascii_lowercase();
+        let word = read_line(buffer)?;
 
         match is_valid_word(&word) {
             Ok(()) => {

@@ -149,6 +149,21 @@ fn words() -> &'static [&'static str] {
     WORDS.get_or_init(|| dictionary(WORDS_RAW))
 }
 
+pub fn read_line(buffer: &mut impl BufRead) -> io::Result<String> {
+    let mut input = String::new();
+
+    input.clear();
+    if buffer.read_line(&mut input)? == 0 {
+        return Err(io::Error::new(
+            io::ErrorKind::UnexpectedEof,
+            "unexpected EOF on stdin",
+        ));
+    }
+
+    let word = input.trim().to_ascii_lowercase();
+    Ok(word)
+}
+
 pub fn is_valid_word(word: &str) -> Result<(), WordError> {
     if word.len() != WORD_LEN {
         return Err(WordError::InvalidLength);
@@ -277,6 +292,14 @@ mod tests {
         assert!(!is_yyyy_mm_dd("26-12-12"));
         assert!(!is_yyyy_mm_dd("2026-02-30"));
         assert!(is_yyyy_mm_dd(&today().to_string()));
+    }
+
+    #[test]
+    fn test_read_line_input() {
+        let text = "    hi \n";
+        let mut cursor = Cursor::new(text);
+
+        assert_eq!(read_line(&mut cursor).unwrap(), "hi");
     }
 
     #[test]
