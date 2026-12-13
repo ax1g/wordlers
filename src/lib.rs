@@ -3,8 +3,10 @@ use serde::Deserialize;
 use serde::Serialize;
 use std::error::Error;
 use std::fmt;
+use std::fs::File;
 use std::io;
-use std::io::{BufRead, Write};
+use std::io::{BufRead, BufReader, Write};
+use std::path::Path;
 use std::sync::OnceLock;
 
 pub const FILENAME: &str = "history.jsonl";
@@ -114,6 +116,14 @@ pub fn load_history(reader: impl BufRead) -> io::Result<Vec<HistoryEntry>> {
     }
 
     Ok(entries)
+}
+
+pub fn load_history_file(path: &Path) -> io::Result<Vec<HistoryEntry>> {
+    match File::open(path) {
+        Ok(file) => load_history(BufReader::new(file)),
+        Err(e) if e.kind() == io::ErrorKind::NotFound => Ok(Vec::new()),
+        Err(e) => Err(e),
+    }
 }
 
 pub fn format_history(entries: &[HistoryEntry]) -> String {
@@ -311,6 +321,12 @@ mod tests {
         assert!(!is_yyyy_mm_dd("26-12-12"));
         assert!(!is_yyyy_mm_dd("2026-02-30"));
         assert!(is_yyyy_mm_dd(&today().to_string()));
+    }
+
+    #[test]
+    fn test_missing_path_returns_empty_vec_on_loading_history() {
+        let fake_path = Path::new("/non_existing/data.txt");
+        assert_eq!(load_history_file(fake_path).unwrap(), vec![]);
     }
 
     #[test]
