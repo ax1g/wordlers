@@ -314,6 +314,14 @@ mod tests {
     }
 
     #[test]
+    fn test_pause_screen() {
+        let text = "\n";
+        let mut cursor = Cursor::new(text);
+
+        assert_eq!(pause(&mut cursor).unwrap(), ());
+    }
+
+    #[test]
     fn test_read_line_input() {
         let text = "    hi \n";
         let mut cursor = Cursor::new(text);

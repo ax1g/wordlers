@@ -209,6 +209,14 @@ mod tests {
     }
 
     #[test]
+    fn test_menu_choice() {
+        let text = "8\nx\n2";
+        let mut buf = Cursor::new(text);
+
+        assert_eq!(get_menu_choice(&mut buf).unwrap(), 2);
+    }
+
+    #[test]
     fn test_eof_input() {
         let mut buffer = Cursor::new("");
         let err = input_word(&mut buffer).unwrap_err();
