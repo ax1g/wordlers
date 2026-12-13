@@ -1,7 +1,8 @@
 use std::fs::OpenOptions;
 use std::io::{self, BufRead, Write, stdout};
+use std::path::Path;
 
-use wordlers::{FILENAME, MAX_GUESSES};
+use wordlers::{FILENAME, MAX_GUESSES, format_history, load_history_file};
 use wordlers::{GuessAttempt, HistoryEntry, Round, WordError, append_history_entry, today};
 use wordlers::{
     check_guess, clear_screen, game_won, get_emoji_board, get_emoji_status, get_spaced_string,
@@ -175,7 +176,22 @@ fn play(buffer: &mut impl BufRead) -> io::Result<()> {
                 clear_screen()?;
                 println!("--- Wordlers ---");
                 println!();
-                println!("Your game history will be here");
+
+                let history_entry = load_history_file(Path::new(FILENAME));
+
+                match history_entry {
+                    Ok(entries) => {
+                        if entries.is_empty() {
+                            println!("no games yet");
+                        } else {
+                            println!("{}", format_history(&entries));
+                        }
+                    }
+
+                    Err(e) => eprintln!("Error: {e}"),
+                }
+
+                println!();
                 pause(buffer)?;
             }
 

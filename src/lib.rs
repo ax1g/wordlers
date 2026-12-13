@@ -136,10 +136,12 @@ pub fn format_history(entries: &[HistoryEntry]) -> String {
         let status = if entry.won { "won" } else { "lost" };
 
         if index > 0 {
-            display_string.push_str("\n\n\n");
+            display_string.push_str("\n\n");
+            display_string.push_str("--------------------------");
+            display_string.push_str("\n\n");
         }
 
-        let combined = format!("{date} {secret_word} {status} in {count}\n\n");
+        let combined = format!("{date} {secret_word} {status} in {count}\n");
         display_string.push_str(&combined);
         display_string.push_str(&entry.emoji_grid);
     }
